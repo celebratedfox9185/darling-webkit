@@ -36,6 +36,10 @@ namespace WebCore {
 
 bool SpatialAudioPlaybackHelper::supportsSpatialAudioPlaybackForConfiguration(const MediaConfiguration& configuration)
 {
+#if !USE(AVFOUNDATION) // DARLING: the AudioToolbox soft links are AVFoundation's; no spatial audio without them
+    UNUSED_PARAM(configuration);
+    return false;
+#else
     ASSERT(configuration.audio);
     if (!configuration.audio)
         return false;
@@ -62,6 +66,7 @@ bool SpatialAudioPlaybackHelper::supportsSpatialAudioPlaybackForConfiguration(co
     }
 
     return false;
+#endif // !USE(AVFOUNDATION)
 }
 
 } // namespace WebCore
