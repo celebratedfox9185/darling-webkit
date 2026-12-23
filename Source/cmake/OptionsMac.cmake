@@ -34,10 +34,11 @@ if (DARLING)
     add_definitions(-DCLANG_WEBKIT_BRANCH=1)
     # follows from ENABLE_MEDIA_SOURCE being off (PlatformEnable.h)
     add_definitions(-DENABLE_COCOA_WEBM_PLAYER=0)
-    # Darling has no PassKit (Apple Pay is off, above), and its AVFoundation,
-    # CoreMedia and MediaToolbox do not play media (video and audio are off)
+    # Darling has no PassKit (Apple Pay is off, above)
     add_definitions(-DHAVE_PASSKIT_FRAMEWORK=0 -DUSE_PASSKIT=0)
-    add_definitions(-DUSE_AVFOUNDATION=0 -DUSE_MEDIATOOLBOX=0)
+    # USE_AVFOUNDATION and USE_MEDIATOOLBOX are not overridden any more:
+    # PlatformUse.h sets them for a Cocoa port, and WebCore's media code is
+    # built against AVFoundation and MediaToolbox.
     # AVKit's media controls are for the video and audio elements, which are off
     add_definitions(-DHAVE_AVKIT=0)
     # speech recognition takes its audio from capture, and media streams are off
@@ -206,22 +207,25 @@ WEBKIT_OPTION_DEFAULT_PORT_VALUE(USE_JPEGXL PRIVATE OFF)
 WEBKIT_OPTION_DEFAULT_PORT_VALUE(USE_LCMS PRIVATE OFF)
 WEBKIT_OPTION_DEFAULT_PORT_VALUE(USE_WOFF2 PRIVATE OFF)
 
-# DARLING: the features Darling's WebKit is built without. Media playback,
-# capture and the other features below need the media frameworks
-# (AVFoundation, CoreMedia, VideoToolbox) and services Darling does not
-# implement yet; WebRTC's libwebrtc needs NASM. WebGL builds, but ANGLE compiles
-# its shaders to MSL source at runtime, which Darling's Metal shader compiler does
-# not accept yet; WebGPU has no CMake build of its framework. Content
-# filtering needs NetworkExtension's NEFilterSource, and
-# Darling has no NetworkExtension framework. The GPU process is built, as
-# WebKit's Cocoa code expects it; whether pages use it is a preference.
+# DARLING: the features Darling's WebKit is built without. Capture and the
+# other features below need services Darling does not implement yet; WebRTC's
+# libwebrtc needs NASM. WebGL builds, but ANGLE compiles its shaders to MSL
+# source at runtime, which Darling's Metal shader compiler does not accept yet;
+# WebGPU has no CMake build of its framework. Content filtering needs
+# NetworkExtension's NEFilterSource, and Darling has no NetworkExtension
+# framework. The GPU process is built, as WebKit's Cocoa code expects it;
+# whether pages use it is a preference.
+#
+# ENABLE_VIDEO is on, as on the Mac port. Darling's AVFoundation, CoreMedia and
+# MediaToolbox are stubs that declare the API but do not decode or play, so the
+# media paths exist, links and runs, and playback itself is not there yet.
 if (DARLING)
     foreach (_darling_off IN ITEMS
             ENABLE_APPLE_PAY ENABLE_AVF_CAPTIONS ENABLE_CONTENT_FILTERING ENABLE_DATACUE_VALUE ENABLE_ENCRYPTED_MEDIA
             ENABLE_GAMEPAD ENABLE_LEGACY_ENCRYPTED_MEDIA ENABLE_MEDIA_RECORDER
             ENABLE_MEDIA_SESSION ENABLE_MEDIA_SOURCE ENABLE_MEDIA_STREAM ENABLE_PAYMENT_REQUEST
             ENABLE_PICTURE_IN_PICTURE_API ENABLE_SERVICE_CONTROLS ENABLE_SPEECH_SYNTHESIS
-            ENABLE_TELEPHONE_NUMBER_DETECTION ENABLE_VIDEO ENABLE_VIDEO_PRESENTATION_MODE
+            ENABLE_TELEPHONE_NUMBER_DETECTION ENABLE_VIDEO_PRESENTATION_MODE
             ENABLE_WEBGL ENABLE_WEBGPU ENABLE_WEBXR ENABLE_WEB_AUDIO ENABLE_WEB_AUTHN ENABLE_WEB_RTC
             ENABLE_WIRELESS_PLAYBACK_TARGET)
         WEBKIT_OPTION_DEFAULT_PORT_VALUE(${_darling_off} PRIVATE OFF)
